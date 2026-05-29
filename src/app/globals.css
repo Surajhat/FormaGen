@@ -13,6 +13,24 @@
   --text-secondary: rgba(0, 0, 0, 0.6);
   --text-muted: rgba(0, 0, 0, 0.4);
   --text-subtle: rgba(0, 0, 0, 0.25);
+
+  /* Glassmorphism (monochrome) */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-soft: rgba(255, 255, 255, 0.38);
+  --glass-border: rgba(0, 0, 0, 0.07);
+  --glass-border-strong: rgba(0, 0, 0, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.18);
+  --glass-shadow-lg: 0 24px 70px -20px rgba(0, 0, 0, 0.28);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+
+  /* Ambient background orbs */
+  --orb-strong: rgba(255, 255, 255, 0.95);
+  --orb-soft: rgba(0, 0, 0, 0.05);
+  --orb-mid: rgba(0, 0, 0, 0.04);
+  --grid-line: rgba(0, 0, 0, 0.028);
 }
 
 .dark {
@@ -28,6 +46,24 @@
   --text-secondary: rgba(255, 255, 255, 0.6);
   --text-muted: rgba(255, 255, 255, 0.4);
   --text-subtle: rgba(255, 255, 255, 0.25);
+
+  /* Glassmorphism (monochrome) */
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-bg-soft: rgba(255, 255, 255, 0.025);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6);
+  --glass-shadow-lg: 0 24px 70px -20px rgba(0, 0, 0, 0.75);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+
+  /* Ambient background orbs */
+  --orb-strong: rgba(255, 255, 255, 0.06);
+  --orb-soft: rgba(255, 255, 255, 0.035);
+  --orb-mid: rgba(255, 255, 255, 0.022);
+  --grid-line: rgba(255, 255, 255, 0.022);
 }
 
 @theme inline {
@@ -62,10 +98,10 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Professional scrollbar - thin and subtle */
+/* Professional scrollbar - thin, glassy and subtle */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -73,22 +109,33 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--text-subtle);
-  border-radius: 4px;
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-hover);
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-  border: 2px solid transparent;
-  background-clip: content-box;
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--text-subtle) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 /* Focus styles for accessibility */
@@ -282,4 +329,242 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ============================================================
+   Glassmorphism effects (monochrome)
+   Surface bg/borders are applied per-element via Tailwind so the
+   theme swap is captured correctly in the view-transition snapshot.
+   ============================================================ */
+.glass-blur {
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.glass-blur-strong {
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+
+.glass-shadow {
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-shadow-lg {
+  box-shadow: var(--glass-shadow-lg);
+}
+
+/* Subtle top highlight line that sells the "glass" edge */
+.glass-edge {
+  position: relative;
+}
+.glass-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--glass-highlight),
+    transparent 38%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Keep the original .glass helper working, mapped to tokens */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+.dark .glass {
+  background: var(--glass-bg);
+}
+
+/* ============================================================
+   Ambient background orbs + grid (monochrome depth)
+   ============================================================ */
+.ambient {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 46vw;
+  height: 46vw;
+  max-width: 620px;
+  max-height: 620px;
+  top: -14vw;
+  right: -8vw;
+  background: radial-gradient(circle at center, var(--orb-strong) 0%, transparent 68%);
+  animation: orbDrift1 22s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 42vw;
+  height: 42vw;
+  max-width: 560px;
+  max-height: 560px;
+  bottom: -16vw;
+  left: -10vw;
+  background: radial-gradient(circle at center, var(--orb-soft) 0%, transparent 70%);
+  animation: orbDrift2 26s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 34vw;
+  height: 34vw;
+  max-width: 460px;
+  max-height: 460px;
+  top: 30%;
+  left: 38%;
+  background: radial-gradient(circle at center, var(--orb-mid) 0%, transparent 72%);
+  animation: orbDrift3 30s ease-in-out infinite alternate;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 0%, transparent 78%);
+}
+
+@keyframes orbDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-6%, 8%, 0) scale(1.12); }
+}
+@keyframes orbDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(8%, -6%, 0) scale(1.08); }
+}
+@keyframes orbDrift3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-10%, -4%, 0) scale(1.16); }
+}
+
+/* ============================================================
+   Beautiful scroll: edge fade masks
+   ============================================================ */
+.scroll-fade-y {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+}
+
+/* Overscroll containment so inner scrolls don't chain to the page */
+.scroll-area {
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   Theme switch: diagonal swipe (top-right -> bottom-left)
+   Powered by the View Transitions API. Falls back to an
+   instant swap where unsupported.
+   ============================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* New theme is revealed on top of the outgoing one */
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  .orb,
+  .animate-row-in,
+  .animate-scale-in,
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-slide-in {
+    animation: none !important;
+  }
+  .shimmer::after {
+    animation: none !important;
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ============================================================
+   Misc motion utilities
+   ============================================================ */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-scale-in {
+  animation: scaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--glass-highlight),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* Staggered entrance for list rows */
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-row-in {
+  animation: rowIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

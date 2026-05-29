@@ -12,6 +12,8 @@
     "@crayonai/react-ui": "^0.8.31",
     "@crayonai/stream": "^0.6.4",
     "@thesysai/genui-sdk": "^0.6.34",
+    "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "next": "15.2.4",
     "openai": "^4.91.1",
     "react": "^19.0.0",
